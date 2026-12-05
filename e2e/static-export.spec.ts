@@ -3,7 +3,7 @@ import { expect, test } from "@e2e/fixtures";
 // static export の出力を、拡張子なしの URL や 404 のページも含めて配信できることを確かめる
 
 test("各ページを拡張子なしの URL で開ける", async ({ request }) => {
-  for (const path of ["/", "/privacy", "/about", "/contact"]) {
+  for (const path of ["/", "/rules", "/privacy", "/about", "/contact"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
     expect(response.headers()["content-type"], path).toContain("text/html");
@@ -40,7 +40,9 @@ test("sitemap.xml・robots.txt・ads.txt・OGP 画像・アイコンが出力さ
 }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect(await sitemap.text()).toContain("/privacy</loc>");
+  const sitemapText = await sitemap.text();
+  expect(sitemapText).toContain("/privacy</loc>");
+  expect(sitemapText).toContain("/rules</loc>");
 
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);

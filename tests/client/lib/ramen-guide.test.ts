@@ -1,5 +1,12 @@
 import { COURSES, type Course } from "@/client/lib/ramen-course";
-import { describeCourse, describeStreakBonus } from "@/client/lib/ramen-guide";
+import {
+  describeBowlPrice,
+  describeBreakEven,
+  describeCourse,
+  describeStreakBonus,
+  describeTitles,
+  maxPriceRate,
+} from "@/client/lib/ramen-guide";
 
 function courseOf(id: Course["id"]): Course {
   const course = COURSES.find((c) => c.id === id);
@@ -39,5 +46,109 @@ describe("describeStreakBonus", () => {
         { from: 2, rate: 1.5 },
       ]),
     ).toBe("2 杯目から ×1.5、4 杯目から ×2.0");
+  });
+});
+
+describe("describeBreakEven", () => {
+  it("食券代を制限時間で割った、1 秒あたりの金額とよみの文字数を表す", () => {
+    expect(describeBreakEven(courseOf("nami"))).toEqual({
+      yenPerSecondLabel: "50 円",
+      kanaPerSecondLabel: "0.5 文字",
+    });
+  });
+
+  it("割り切れないときは「約」を付けて丸める", () => {
+    expect(describeBreakEven(courseOf("oomori"))).toEqual({
+      yenPerSecondLabel: "約 56 円",
+      kanaPerSecondLabel: "約 0.56 文字",
+    });
+    expect(describeBreakEven(courseOf("tokumori"))).toEqual({
+      yenPerSecondLabel: "約 83 円",
+      kanaPerSecondLabel: "約 0.83 文字",
+    });
+  });
+});
+
+describe("describeBowlPrice", () => {
+  it("よみの文字数から定価を決め、できたて・のびかけ・のびきる直前の値段を並べる", () => {
+    expect(describeBowlPrice(5)).toEqual({
+      basePrice: 500,
+      steps: [
+        { timingLabel: "出てすぐ（できたて）", rate: 1.2, price: 600 },
+        {
+          timingLabel: "のびきるまでの時間の 50% が過ぎるころ",
+          rate: 1,
+          price: 500,
+        },
+        { timingLabel: "のびきる直前", rate: 0.5, price: 250 },
+      ],
+    });
+  });
+
+  it("値段は 10 円単位に丸める", () => {
+    expect(describeBowlPrice(7).steps.map((step) => step.price)).toEqual([
+      840, 700, 350,
+    ]);
+    expect(describeBowlPrice(3).steps[2]?.price).toBe(150);
+  });
+});
+
+describe("maxPriceRate", () => {
+  it("できたて・店主のおすすめ・連続の最大・閉店間際・全トッピングを掛け合わせる", () => {
+    // 1.2 × 2 × 1.5 × 1.5 × 1.3 × 1.3 = 9.126
+    expect(maxPriceRate()).toBe(9.1);
+  });
+});
+
+describe("describeTitles", () => {
+  const titles = describeTitles();
+
+  it("称号を上の段から順に並べる", () => {
+    expect(titles.map((title) => title.name)).toEqual([
+      "屋台の伝説",
+      "ラーメン評論家",
+      "麺通",
+      "常連さん",
+      "腹ぺこの客",
+      "通りすがりの客",
+    ]);
+  });
+
+  it("お得額の下限を食券代から円にして、正確率の下限と並べる", () => {
+    expect(titles[1]?.condition).toBe(
+      "お得額が 並 39,000 円以上・大盛り 60,000 円以上・特盛り 50,000 円以上、かつ正確率 95% 以上",
+    );
+  });
+
+  it("載っていないコースは条件に出さず、正確率の小数も落とさない", () => {
+    expect(titles[0]?.condition).toBe(
+      "お得額が 特盛り 70,000 円以上、かつ正確率 97.5% 以上",
+    );
+  });
+
+  it("正確率の下限がない称号は、お得額だけを条件にする（下限 0 円は元が取れること）", () => {
+    expect(titles[4]?.condition).toBe(
+      "お得額が 並 0 円以上・大盛り 0 円以上・特盛り 0 円以上",
+    );
+  });
+
+  it("どのコースにも下限がない称号は、条件なしと表す", () => {
+    expect(titles[5]?.condition).toBe("なし（どの成績でも出ます）");
+  });
+
+  it("渡した規則から作る", () => {
+    const [only] = describeTitles(
+      [
+        {
+          id: "regular",
+          name: "常連さん",
+          remark: "毎度あり",
+          minBalanceRates: { nami: 2 },
+          minAccuracy: 0,
+        },
+      ],
+      COURSES,
+    );
+    expect(only?.condition).toBe("お得額が 並 6,000 円以上");
   });
 });

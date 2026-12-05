@@ -9,7 +9,7 @@ export type RamenTitle = {
   remark: string;
 };
 
-type TitleRule = RamenTitle & {
+export type TitleRule = RamenTitle & {
   /**
    * コースごとの、食券代に対するお得額の割合の下限（この値を含む）。
    * 載っていないコースではこの称号を出さない
@@ -25,7 +25,7 @@ type TitleRule = RamenTitle & {
 // 下限は、腕前（毎秒の打鍵数と正確率）ごとに実際のゲームの進み方で遊んだお会計から決めていて、
 // トッピングの倍率で 2 段以上は上がらないよう、段どうしの間を空けている（tests の ramen-title-balance で確かめる）。
 // いちばん上の称号だけは、特盛りを平らげたときの特別な称号にしている
-const TITLE_RULES: readonly TitleRule[] = [
+export const TITLE_RULES: readonly TitleRule[] = [
   {
     id: "legend",
     name: "屋台の伝説",
