@@ -49,6 +49,7 @@ describe("/sitemap.xml", () => {
       "https://example.com/",
       "https://example.com/rules",
       "https://example.com/romaji",
+      "https://example.com/tips",
       "https://example.com/privacy",
       "https://example.com/about",
       "https://example.com/contact",

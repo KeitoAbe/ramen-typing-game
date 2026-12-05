@@ -7,6 +7,7 @@ test("各ページを拡張子なしの URL で開ける", async ({ request }) =
     "/",
     "/rules",
     "/romaji",
+    "/tips",
     "/privacy",
     "/about",
     "/contact",
@@ -51,6 +52,7 @@ test("sitemap.xml・robots.txt・ads.txt・OGP 画像・アイコンが出力さ
   expect(sitemapText).toContain("/privacy</loc>");
   expect(sitemapText).toContain("/rules</loc>");
   expect(sitemapText).toContain("/romaji</loc>");
+  expect(sitemapText).toContain("/tips</loc>");
 
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);

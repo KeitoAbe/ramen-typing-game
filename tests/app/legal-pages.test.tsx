@@ -15,6 +15,9 @@ import RomajiPage, {
 import RulesPage, {
   generateMetadata as generateRulesMetadata,
 } from "@/app/rules/page";
+import TipsPage, {
+  generateMetadata as generateTipsMetadata,
+} from "@/app/tips/page";
 import { CONTRIBUTING_URL, REPOSITORY_URL } from "@/client/lib/repository";
 
 // ルートで解決済みの OGP 画像（opengraph-image.tsx / twitter-image.tsx から入るもの）の代わり
@@ -37,6 +40,7 @@ function h1Of(html: string): string {
 describe.each([
   ["ゲームのルール", RulesPage, generateRulesMetadata, "/rules"],
   ["ローマ字の早見表", RomajiPage, generateRomajiMetadata, "/romaji"],
+  ["タイピング上達のコツ", TipsPage, generateTipsMetadata, "/tips"],
   ["プライバシーポリシー", PrivacyPage, generatePrivacyMetadata, "/privacy"],
   ["運営者情報", AboutPage, generateAboutMetadata, "/about"],
   ["お問い合わせ", ContactPage, generateContactMetadata, "/contact"],
@@ -148,6 +152,79 @@ describe("ゲームのルールのページ", () => {
     const positions = titles.map((title) => text.indexOf(`${title}条件:`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+});
+
+describe("タイピング上達のコツのページ", () => {
+  const html = renderToStaticMarkup(<TipsPage />);
+  const text = html.replace(/<[^>]*>/g, "");
+
+  it("本文が 2,000 字以上ある", () => {
+    expect(Array.from(text).length).toBeGreaterThanOrEqual(2000);
+  });
+
+  it("正確さ・速さと値段・連続・替え玉・基本の打ち方・コース・振り返りの節に分かれている", () => {
+    const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
+      (match) => match[1],
+    );
+    expect(headings).toEqual([
+      "まずは正確さ、速さはそのあとでいい",
+      "速さと値段の関係を知っておく",
+      "連続ボーナスを切らさない",
+      "替え玉をためるリズム",
+      "基本の打ち方を見直す",
+      "コースごとの練習の進め方",
+      "結果の画面で振り返る",
+      "あわせて読みたい",
+    ]);
+  });
+
+  it("ゲームの仕組みの数字を、ゲームの設定から出している", () => {
+    expect(text).toContain(
+      "3 杯目から ×1.1、5 杯目から ×1.2、10 杯目から ×1.5",
+    );
+    expect(text).toContain(
+      "30 キー続けて打つと、替え玉で制限時間が 2 秒延びます",
+    );
+    expect(text).toContain("ノーミスで 3 杯続けると 1 回の替え玉になります");
+    expect(text).toContain(
+      "屋台の伝説は 97.5% 以上、ラーメン評論家は 95% 以上、麺通は 90% 以上です",
+    );
+    expect(text).toContain("残り時間が 1 秒減ります");
+  });
+
+  it("打つ速さごとの値段を、ゲームの計算から出している", () => {
+    // 10 キーの注文は、のびきるまで 12 秒
+    expect(text).toContain(
+      "毎秒 1 キーなら、10 秒で平らげて、定価の 0.67 倍です",
+    );
+    expect(text).toContain(
+      "毎秒 2 キーなら、5 秒で平らげて、定価の 1.03 倍です",
+    );
+    expect(text).toContain(
+      "毎秒 3 キーなら、3.3 秒で平らげて、定価の 1.09 倍です",
+    );
+    expect(text).toContain(
+      "毎秒 5 キーなら、2 秒で平らげて、定価の 1.13 倍です",
+    );
+  });
+
+  it("3 つのコースを、並・大盛り・特盛りの順に、食券代・時間・注文の長さとともに載せる", () => {
+    const nami = text.indexOf("並（食券代 3,000 円、60 秒、よみ 2〜7 文字）");
+    const oomori = text.indexOf(
+      "大盛り（食券代 5,000 円、90 秒、よみ 5〜10 文字）",
+    );
+    const tokumori = text.indexOf(
+      "特盛り（食券代 10,000 円、120 秒、よみ 9 文字以上）",
+    );
+    expect(nami).toBeGreaterThanOrEqual(0);
+    expect(oomori).toBeGreaterThan(nami);
+    expect(tokumori).toBeGreaterThan(oomori);
+  });
+
+  it("ルールの解説と早見表のページへのリンクがある", () => {
+    expect(html).toContain('href="/rules"');
+    expect(html).toContain('href="/romaji"');
   });
 });
 

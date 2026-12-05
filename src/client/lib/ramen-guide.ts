@@ -1,8 +1,11 @@
 import {
+  bowlPriceRate,
   FRESH_PRICE_RATE,
+  isSoggy,
   MIN_PRICE_RATE,
   roundPrice,
   SOGGY_START_RATIO,
+  soggyLimitMs,
 } from "@/client/lib/ramen-bowl";
 import { CLOSING_RUSH_PRICE_RATE } from "@/client/lib/ramen-closing-rush";
 import { COURSES, type Course } from "@/client/lib/ramen-course";
@@ -11,6 +14,7 @@ import { SPECIAL_BOWL_PRICE_RATE } from "@/client/lib/ramen-special-bowl";
 import { STREAK_PRICE_RATES } from "@/client/lib/ramen-streak";
 import { TITLE_RULES, type TitleRule } from "@/client/lib/ramen-title";
 import { TOPPING_PRICE_RATE, TOPPINGS } from "@/client/lib/ramen-topping";
+import type { Order } from "@/types/order";
 
 /** 紹介の文章に載せる、コースの食券代・制限時間・注文の長さ */
 export type CourseGuide = {
@@ -161,4 +165,51 @@ export function describeTitles(
     remark: rule.remark,
     condition: describeTitleCondition(rule, courses),
   }));
+}
+
+/** 打つ速さごとの、1 杯を平らげるまでの時間と値段の倍率 */
+export type PaceGuide = {
+  keysPerSecond: number;
+  /** 出てから平らげるまでの時間（秒） */
+  seconds: number;
+  /** 定価に対する値段の倍率。のびきっていたら 0 */
+  rate: number;
+  /** のびきって下げられるか */
+  isSoggy: boolean;
+};
+
+/**
+ * ローマ字で keyCount キー打つ丼を、毎秒 keysPerSecond キーで打ち続けて平らげたときの値段の倍率。
+ * 丼が出てすぐに打ち始め、ミスはしないものとする。倍率はゲームの計算（bowlPriceRate）で求める
+ */
+export function describePace(
+  keyCount: number,
+  keysPerSecond: number,
+): PaceGuide {
+  // 「あ」は 1 キー（a）で打てるので、keyCount 個並べればちょうど keyCount キーの注文になる
+  const order: Order = {
+    id: "pace-example",
+    text: "",
+    reading: "あ".repeat(keyCount),
+  };
+  const elapsedMs = (keyCount / keysPerSecond) * 1000;
+  const limitMs = soggyLimitMs(order);
+  return {
+    keysPerSecond,
+    seconds: elapsedMs / 1000,
+    rate: bowlPriceRate(order, elapsedMs, limitMs),
+    isSoggy: isSoggy(order, elapsedMs, limitMs),
+  };
+}
+
+/** 称号ごとの、必要な正確率（%）。条件のない称号は載せない。上の称号から順に並べる */
+export function titleAccuracyThresholds(
+  rules: readonly TitleRule[] = TITLE_RULES,
+): { name: string; percent: number }[] {
+  return rules
+    .filter((rule) => rule.minAccuracy > 0)
+    .map((rule) => ({
+      name: rule.name,
+      percent: Number((rule.minAccuracy * 100).toFixed(1)),
+    }));
 }
