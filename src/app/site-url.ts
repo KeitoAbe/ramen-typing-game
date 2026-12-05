@@ -8,6 +8,7 @@ export const PUBLIC_PAGE_PATHS = [
   "/",
   "/rules",
   "/romaji",
+  "/tips",
   "/privacy",
   "/about",
   "/contact",

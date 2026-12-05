@@ -3,9 +3,11 @@ import {
   describeBowlPrice,
   describeBreakEven,
   describeCourse,
+  describePace,
   describeStreakBonus,
   describeTitles,
   maxPriceRate,
+  titleAccuracyThresholds,
 } from "@/client/lib/ramen-guide";
 
 function courseOf(id: Course["id"]): Course {
@@ -150,5 +152,45 @@ describe("describeTitles", () => {
       COURSES,
     );
     expect(only?.condition).toBe("お得額が 並 6,000 円以上");
+  });
+});
+
+describe("describePace", () => {
+  it("のびきる時間（基本 2 秒 + 1 キーにつき 1 秒）と比べた、完食の速さに応じた倍率を返す", () => {
+    // 10 キーの注文は 12 秒でのびきる。毎秒 2 キーなら 5 秒（40% 過ぎ）で、できたての上乗せがまだ残る
+    const pace = describePace(10, 2);
+    expect(pace.seconds).toBe(5);
+    expect(pace.rate).toBeCloseTo(1.2 - 0.2 * (5 / 12 / 0.5), 10);
+    expect(pace.isSoggy).toBe(false);
+  });
+
+  it("のびかけに入ると定価より安く、毎秒 1 キーなら 10 秒で 0.67 倍になる", () => {
+    const pace = describePace(10, 1);
+    expect(pace.seconds).toBe(10);
+    expect(pace.rate).toBeCloseTo(1 - 0.5 * ((10 / 12 - 0.5) / 0.5), 10);
+    expect(pace.rate).toBeLessThan(1);
+  });
+
+  it("速くなるほど倍率は上がるが、できたての倍率（1.2）を超えない", () => {
+    const rates = [1, 2, 3, 5, 10].map((speed) => describePace(10, speed).rate);
+    expect([...rates].sort((a, b) => a - b)).toEqual(rates);
+    expect(Math.max(...rates)).toBeLessThanOrEqual(1.2);
+  });
+
+  it("のびきる時間より遅いと、のびきって倍率は 0 になる", () => {
+    // 毎秒 0.5 キーなら 20 秒かかり、12 秒でのびきる
+    const pace = describePace(10, 0.5);
+    expect(pace.isSoggy).toBe(true);
+    expect(pace.rate).toBe(0);
+  });
+});
+
+describe("titleAccuracyThresholds", () => {
+  it("正確率の条件がある称号だけを、上の称号から順に、% で返す", () => {
+    expect(titleAccuracyThresholds()).toEqual([
+      { name: "屋台の伝説", percent: 97.5 },
+      { name: "ラーメン評論家", percent: 95 },
+      { name: "麺通", percent: 90 },
+    ]);
   });
 });
