@@ -3,7 +3,7 @@ import { expect, test } from "@e2e/fixtures";
 // オープンソースであることと、開発への参加の仕方を、フッターと運営者情報のページで案内する
 
 const REPOSITORY_URL = "https://github.com/KeitoAbe/ramen-typing-game";
-const PAGE_PATHS = ["/", "/rules", "/privacy", "/about", "/contact"];
+const PAGE_PATHS = ["/", "/rules", "/romaji", "/privacy", "/about", "/contact"];
 
 for (const path of PAGE_PATHS) {
   test(`${path} のフッターのリンクの並びに、オープンソースの表記とリポジトリへのリンクがある`, async ({
@@ -47,7 +47,7 @@ for (const viewport of [
   test.describe(`${viewport.width}px 幅`, () => {
     test.use({ viewport });
 
-    for (const path of ["/", "/about", "/rules"]) {
+    for (const path of ["/", "/about", "/rules", "/romaji"]) {
       test(`${path} はフッターと案内を足しても横にはみ出さない`, async ({
         page,
       }) => {

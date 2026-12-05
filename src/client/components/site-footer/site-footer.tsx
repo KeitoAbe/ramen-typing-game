@@ -4,6 +4,7 @@ import { REPOSITORY_URL } from "@/client/lib/repository";
 
 const FOOTER_LINKS = [
   { href: "/rules", label: "ゲームのルール" },
+  { href: "/romaji", label: "ローマ字の早見表" },
   { href: "/privacy", label: "プライバシーポリシー" },
   { href: "/about", label: "運営者情報" },
   { href: "/contact", label: "お問い合わせ" },

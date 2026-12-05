@@ -9,6 +9,9 @@ import ContactPage, {
 import PrivacyPage, {
   generateMetadata as generatePrivacyMetadata,
 } from "@/app/privacy/page";
+import RomajiPage, {
+  generateMetadata as generateRomajiMetadata,
+} from "@/app/romaji/page";
 import RulesPage, {
   generateMetadata as generateRulesMetadata,
 } from "@/app/rules/page";
@@ -33,6 +36,7 @@ function h1Of(html: string): string {
 
 describe.each([
   ["ゲームのルール", RulesPage, generateRulesMetadata, "/rules"],
+  ["ローマ字の早見表", RomajiPage, generateRomajiMetadata, "/romaji"],
   ["プライバシーポリシー", PrivacyPage, generatePrivacyMetadata, "/privacy"],
   ["運営者情報", AboutPage, generateAboutMetadata, "/about"],
   ["お問い合わせ", ContactPage, generateContactMetadata, "/contact"],
@@ -144,6 +148,52 @@ describe("ゲームのルールのページ", () => {
     const positions = titles.map((title) => text.indexOf(`${title}条件:`));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+});
+
+describe("ローマ字の早見表のページ", () => {
+  const html = renderToStaticMarkup(<RomajiPage />);
+  // 表（dl）を除いた、説明の文章
+  const prose = html
+    .replace(/<dl[\s\S]*?<\/dl>/g, "")
+    .replace(/<[^>]*>/g, "")
+    .replaceAll("&#x27;", "'");
+
+  it("表を除いた説明が 1,500 字以上ある", () => {
+    expect(Array.from(prose).length).toBeGreaterThanOrEqual(1500);
+  });
+
+  it("打ち方の基本・かなの種類ごとの表・「ん」「っ」などの説明の節に分かれている", () => {
+    const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
+      (match) => match[1],
+    );
+    expect(headings).toEqual([
+      "打ち方の基本",
+      "五十音",
+      "濁音・半濁音",
+      "拗音（きゃ・しゅ・ちょなど）",
+      "外来語などに使う音（ふぁ・てぃ・ゔぁなど）",
+      "小さい文字を単独で打つ",
+      "長音・句読点・記号",
+      "「ん」の打ち方",
+      "「っ」（小さい「つ」）の打ち方",
+      "つまずきやすい例",
+    ]);
+  });
+
+  it("表に、複数のつづりを持つかなのつづりをすべて載せる", () => {
+    expect(html).toContain("<dt");
+    expect(html).toContain("shi / si / ci");
+    expect(html).toContain("cha / tya / cya");
+    expect(html).toContain("ja / zya / jya");
+  });
+
+  it("「ん」と「っ」のつづりを、入力判定から出して説明している", () => {
+    expect(prose).toContain("n / nn / n' / xn のどれでも打てます");
+    expect(prose).toContain("nn / n' / xn のどれかで打ちます");
+    expect(prose).toContain("「っか」は kka / cca");
+    expect(prose).toContain("「っし」は sshi / ssi / cci");
+    expect(prose).toContain("xtu / ltu / xtsu / ltsu のどれかで単独で打ちます");
   });
 });
 
