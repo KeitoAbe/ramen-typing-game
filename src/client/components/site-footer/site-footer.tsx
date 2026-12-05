@@ -3,6 +3,7 @@ import { ExternalLink } from "@/client/components/external-link/external-link";
 import { REPOSITORY_URL } from "@/client/lib/repository";
 
 const FOOTER_LINKS = [
+  { href: "/rules", label: "ゲームのルール" },
   { href: "/privacy", label: "プライバシーポリシー" },
   { href: "/about", label: "運営者情報" },
   { href: "/contact", label: "お問い合わせ" },

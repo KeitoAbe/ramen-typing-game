@@ -9,6 +9,9 @@ import ContactPage, {
 import PrivacyPage, {
   generateMetadata as generatePrivacyMetadata,
 } from "@/app/privacy/page";
+import RulesPage, {
+  generateMetadata as generateRulesMetadata,
+} from "@/app/rules/page";
 import { CONTRIBUTING_URL, REPOSITORY_URL } from "@/client/lib/repository";
 
 // ルートで解決済みの OGP 画像（opengraph-image.tsx / twitter-image.tsx から入るもの）の代わり
@@ -29,6 +32,7 @@ function h1Of(html: string): string {
 }
 
 describe.each([
+  ["ゲームのルール", RulesPage, generateRulesMetadata, "/rules"],
   ["プライバシーポリシー", PrivacyPage, generatePrivacyMetadata, "/privacy"],
   ["運営者情報", AboutPage, generateAboutMetadata, "/about"],
   ["お問い合わせ", ContactPage, generateContactMetadata, "/contact"],
@@ -79,6 +83,67 @@ describe.each([
     expect(html).toContain("<header");
     expect(html).toContain("noren-fringe");
     expect(html).toContain("<footer");
+  });
+});
+
+describe("ゲームのルールのページ", () => {
+  const html = renderToStaticMarkup(<RulesPage />);
+  const text = html.replace(/<[^>]*>/g, "");
+
+  it("本文が 2,000 字以上ある", () => {
+    expect(Array.from(text).length).toBeGreaterThanOrEqual(2000);
+  });
+
+  it("コース・丼の値段・のびる時間・ボーナス・替え玉・ミス・トッピング・称号の節に分かれている", () => {
+    const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
+      (match) => match[1],
+    );
+    expect(headings).toEqual([
+      "コースの選び方",
+      "丼の値段は、完食の速さで変わる",
+      "麺がのびるまでの時間",
+      "値段が上がるボーナス",
+      "替え玉で制限時間を延ばす",
+      "ミスをすると起きること",
+      "トッピングで難しくする",
+      "結果の称号",
+    ]);
+  });
+
+  it("コースの食券代・制限時間と、元を取る目安を、ゲームの設定から出している", () => {
+    expect(text).toContain("食券代は 3,000 円、食べ放題は 60 秒");
+    expect(text).toContain("食券代は 5,000 円、食べ放題は 90 秒");
+    expect(text).toContain("食券代は 10,000 円、食べ放題は 120 秒");
+    expect(text).toContain("1 秒あたり 50 円");
+    expect(text).toContain("1 秒あたり 約 56 円");
+  });
+
+  it("丼の値段・のびる時間・各種の倍率を、ゲームの設定から出している", () => {
+    // よみ 5 文字の定価 500 円。できたて 1.2 倍で 600 円、のびきる直前は 0.5 倍で 250 円
+    expect(text).toContain("定価は 500 円");
+    expect(text).toContain("定価の 1.2 倍で 600 円");
+    expect(text).toContain("定価の 0.5 倍で 250 円");
+    // 基本 2 秒 + 1 キーにつき 1 秒。10 キーなら 12 秒
+    expect(text).toContain("12 秒でのびきります");
+    expect(text).toContain(
+      "3 杯目から ×1.1、5 杯目から ×1.2、10 杯目から ×1.5",
+    );
+    expect(text).toContain("30 キー続けて打つと、替え玉になります");
+    expect(text).toContain("およそ 9.1 倍");
+  });
+
+  it("称号をすべて、上の段から順に載せる", () => {
+    const titles = [
+      "屋台の伝説",
+      "ラーメン評論家",
+      "麺通",
+      "常連さん",
+      "腹ぺこの客",
+      "通りすがりの客",
+    ];
+    const positions = titles.map((title) => text.indexOf(`${title}条件:`));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 });
 

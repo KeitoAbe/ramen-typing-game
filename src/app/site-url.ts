@@ -4,7 +4,13 @@ import { SITE_DESCRIPTION, SITE_NAME } from "@/app/site-metadata";
 const FALLBACK_SITE_URL = "http://localhost:3000";
 
 /** 検索エンジンに公開しているページのパス。サイトマップに載せる */
-export const PUBLIC_PAGE_PATHS = ["/", "/privacy", "/about", "/contact"];
+export const PUBLIC_PAGE_PATHS = [
+  "/",
+  "/rules",
+  "/privacy",
+  "/about",
+  "/contact",
+];
 
 /**
  * サイトの URL（`https://example.com`）を、環境変数の値から取り出す。

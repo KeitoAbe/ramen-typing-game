@@ -47,6 +47,7 @@ describe("/sitemap.xml", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://example.com";
     expect(sitemap().map((entry) => entry.url)).toEqual([
       "https://example.com/",
+      "https://example.com/rules",
       "https://example.com/privacy",
       "https://example.com/about",
       "https://example.com/contact",
