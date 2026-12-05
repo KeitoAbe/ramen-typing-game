@@ -48,6 +48,7 @@ describe("/sitemap.xml", () => {
     expect(sitemap().map((entry) => entry.url)).toEqual([
       "https://example.com/",
       "https://example.com/rules",
+      "https://example.com/romaji",
       "https://example.com/privacy",
       "https://example.com/about",
       "https://example.com/contact",

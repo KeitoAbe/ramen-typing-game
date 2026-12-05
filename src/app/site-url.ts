@@ -7,6 +7,7 @@ const FALLBACK_SITE_URL = "http://localhost:3000";
 export const PUBLIC_PAGE_PATHS = [
   "/",
   "/rules",
+  "/romaji",
   "/privacy",
   "/about",
   "/contact",

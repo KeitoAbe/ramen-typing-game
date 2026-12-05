@@ -5,9 +5,11 @@ import { REPOSITORY_URL } from "@/client/lib/repository";
 describe("SiteFooter", () => {
   const html = renderToStaticMarkup(<SiteFooter />);
 
-  it("ゲームのルール・プライバシーポリシー・運営者情報・お問い合わせへのリンクがある", () => {
+  it("ゲームのルール・ローマ字の早見表・プライバシーポリシー・運営者情報・お問い合わせへのリンクがある", () => {
     expect(html).toContain('href="/rules"');
     expect(html).toContain(">ゲームのルール</a>");
+    expect(html).toContain('href="/romaji"');
+    expect(html).toContain(">ローマ字の早見表</a>");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain(">プライバシーポリシー</a>");
     expect(html).toContain('href="/about"');
